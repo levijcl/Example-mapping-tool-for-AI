@@ -37,7 +37,7 @@ test('AI changes stay highlighted until the human clicks each card', async ({ hu
   await human.attemptsTo(ClickTheCard('Example 1'));
   await human.sees(TheHighlights.all()).toEqual(['Rule A', 'Question 1']);
 
-  // 下一輪 AI 修改：沒點的留著，點過的重新亮起
+  // Next round of AI changes: unclicked cards stay lit, clicked ones light up again
   await ai.attemptsTo(AddRule('Rule B'), MoveExample('Example 1').toTheRule('Rule B'));
   await human.sees(TheHighlights.all()).toEqual(['Rule A', 'Rule B', 'Example 1', 'Question 1']);
 });
@@ -100,7 +100,7 @@ test('an AI change to the card being edited is still highlighted after saving', 
   await human.sees(TheHighlights.all()).toEqual(['Rule A']);
   await human.attemptsTo(StartRewordingTheRule('Rule A'));
 
-  // question 較晚送達，看到它就代表 rule 的改動也到了
+  // The question arrives later, so seeing it means the rule change has arrived too
   await ai.attemptsTo(RewordRule('Rule A').to('Rule by AI'), AddQuestion('Question 1'));
   await human.sees(TheQuestions.open()).toEqual(['Question 1']);
 
