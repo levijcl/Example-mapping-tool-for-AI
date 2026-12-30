@@ -4,6 +4,7 @@
  */
 import { expect } from '@playwright/test';
 import { BrowseTheWeb } from '../integration/browse-the-web';
+import type { BoardSummary } from '@example-map/shared';
 import {
   CallMcpTools,
   exampleWithText,
@@ -201,3 +202,101 @@ const historyStep = (direction: 'undo' | 'redo', shortcut: string) => {
 
 export const Undo = historyStep('undo', 'ControlOrMeta+z');
 export const Redo = historyStep('redo', 'ControlOrMeta+Shift+z');
+
+/** Opens a board from the sidebar (the browser) or makes it the active board (MCP). */
+export const OpenBoard = (title: string): Activity =>
+  task(
+    `opens the board "${title}"`,
+    via(BrowseTheWeb, async ({ screen }) => {
+      await screen.boardInSidebar(title).click();
+    }),
+    via(CallMcpTools, async (mcp) => {
+      const { boards } = await mcp.call<{ boards: BoardSummary[] }>('list_boards');
+      const board = boards.find((b) => b.title === title);
+      if (!board) throw new Error(`No board "${title}"`);
+      await mcp.call('open_board', { boardId: board.id });
+    }),
+  );
+
+/** In the browser, only for a rule without examples (otherwise a confirm dialog appears). */
+export const DeleteRule = (text: string): Activity =>
+  task(
+    `deletes the rule "${text}"`,
+    via(BrowseTheWeb, async ({ screen }) => {
+      const card = screen.ruleCard(text);
+      await card.hover();
+      await card.getByRole('button', { name: 'Delete rule' }).click();
+    }),
+    via(CallMcpTools, async (mcp) => {
+      const { id } = ruleWithText(await mcp.board(), text);
+      await mcp.call('delete_rule', { ruleId: id });
+    }),
+  );
+
+/** Clicks the card's padding, away from its text. Browser only. */
+export const ClickTheCard = (text: string): Activity =>
+  task(
+    `clicks the card "${text}"`,
+    via(BrowseTheWeb, async ({ screen }) => {
+      await screen.anyCard(text).click({ position: { x: 5, y: 5 } });
+    }),
+  );
+
+/** Browser only: MCP has no pointer. */
+export const HoverOverTheCard = (text: string): Activity =>
+  task(
+    `hovers over the card "${text}"`,
+    via(BrowseTheWeb, async ({ screen }) => {
+      await screen.anyCard(text).hover();
+    }),
+  );
+
+/** Puts keyboard focus on the card's edit button. Browser only. */
+export const FocusTheCard = (text: string): Activity =>
+  task(
+    `focuses the card "${text}"`,
+    via(BrowseTheWeb, async ({ screen }) => {
+      await screen
+        .anyCard(text)
+        .getByRole('button', { name: /^Edit / })
+        .focus();
+    }),
+  );
+
+/** Browser only. */
+export const PressTheKey = (key: string): Activity =>
+  task(
+    `presses ${key}`,
+    via(BrowseTheWeb, async ({ page }) => {
+      await page.keyboard.press(key);
+    }),
+  );
+
+/** Opens the rule's editor and leaves it open. Browser only. */
+export const StartRewordingTheRule = (text: string): Activity =>
+  task(
+    `starts rewording the rule "${text}"`,
+    via(BrowseTheWeb, async ({ screen }) => {
+      await screen.ruleCard(text).getByRole('button', { name: 'Edit rule' }).click();
+    }),
+  );
+
+/** Replaces the text in the open editor and saves it. Browser only. */
+export const TypeAndSave = (text: string): Activity =>
+  task(
+    `types "${text}" and saves`,
+    via(BrowseTheWeb, async ({ page }) => {
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type(text);
+      await page.keyboard.press('Enter');
+    }),
+  );
+
+/** Waits, to show what does not change over time. Browser only. */
+export const LetTimePass = (ms: number): Activity =>
+  task(
+    `waits ${ms} ms`,
+    via(BrowseTheWeb, async ({ page }) => {
+      await page.waitForTimeout(ms);
+    }),
+  );

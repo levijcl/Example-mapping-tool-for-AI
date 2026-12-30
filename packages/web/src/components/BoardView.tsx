@@ -23,6 +23,7 @@ type Props = {
   board: Board;
   send: (command: Command) => void;
   highlighted: ReadonlySet<string>;
+  onSeen: (id: string) => void;
   history: HistoryState;
   onUndo: () => void;
   onRedo: () => void;
@@ -48,7 +49,7 @@ const collisionDetection: CollisionDetection = (args) => {
   return closestCorners(args);
 };
 
-export function BoardView({ board, send, highlighted, history, onUndo, onRedo }: Props) {
+export function BoardView({ board, send, highlighted, onSeen, history, onUndo, onRedo }: Props) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const dragged = activeId ? findCardText(board, activeId) : null;
@@ -87,6 +88,7 @@ export function BoardView({ board, send, highlighted, history, onUndo, onRedo }:
             variant="story"
             data-testid="story"
             highlighted={highlighted.has(board.id)}
+            onSeen={() => onSeen(board.id)}
             className="max-w-3xl"
           >
             <div className="mb-1 text-xs font-semibold tracking-wide text-amber-800 uppercase">
@@ -119,7 +121,13 @@ export function BoardView({ board, send, highlighted, history, onUndo, onRedo }:
               strategy={horizontalListSortingStrategy}
             >
               {board.rules.map((rule) => (
-                <RuleColumn key={rule.id} rule={rule} send={send} highlighted={highlighted} />
+                <RuleColumn
+                  key={rule.id}
+                  rule={rule}
+                  send={send}
+                  highlighted={highlighted}
+                  onSeen={onSeen}
+                />
               ))}
             </SortableContext>
             <div className="w-64 shrink-0 p-2">
@@ -144,7 +152,12 @@ export function BoardView({ board, send, highlighted, history, onUndo, onRedo }:
         </DndContext>
       </div>
 
-      <QuestionsColumn questions={board.questions} send={send} highlighted={highlighted} />
+      <QuestionsColumn
+        questions={board.questions}
+        send={send}
+        highlighted={highlighted}
+        onSeen={onSeen}
+      />
     </div>
   );
 }

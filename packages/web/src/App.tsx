@@ -13,7 +13,7 @@ export function App() {
   const [boards, setBoards] = useState<BoardSummary[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { highlighted, flash } = useHighlights();
+  const { highlighted, highlight, clearHighlight } = useHighlights();
 
   const refreshBoards = useCallback(async () => {
     try {
@@ -35,7 +35,7 @@ export function App() {
     onActiveChanged: (boardId, actor) => {
       if (actor === 'ai' && boardId) setCurrentId(boardId);
     },
-    onAiChange: flash,
+    onAiChange: highlight,
     onError: setError,
   });
 
@@ -102,6 +102,7 @@ export function App() {
             board={board}
             send={send}
             highlighted={highlighted}
+            onSeen={clearHighlight}
             history={history}
             onUndo={undo}
             onRedo={redo}

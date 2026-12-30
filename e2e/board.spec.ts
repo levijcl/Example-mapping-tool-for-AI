@@ -1,5 +1,5 @@
 import { test } from './fixtures';
-import { TheBoard, TheQuestions, TheRules } from './domain/questions';
+import { TheBoard, TheHighlights, TheQuestions, TheRules } from './domain/questions';
 import {
   AddExample,
   AddQuestion,
@@ -29,14 +29,18 @@ test('AI changes appear live in the browser and are highlighted', async ({ human
   );
 
   await human.sees(TheRules.all()).toEqual(['Orders must total at least $1000']);
-  await human.sees(TheRules.isHighlighted('Orders must total at least $1000')).toBe(true);
+  await human
+    .sees(TheHighlights.all())
+    .toEqual([
+      'Orders must total at least $1000',
+      '$900 cart → coupon rejected',
+      'Does tax count toward the minimum?',
+    ]);
   await human
     .sees(TheRules.examplesOf('Orders must total at least $1000'))
     .toEqual(['$900 cart → coupon rejected']);
   await human.sees(TheQuestions.open()).toEqual(['Does tax count toward the minimum?']);
   await human.attemptsTo(TakeAScreenshot('ai-live-updates'));
-
-  await human.sees(TheRules.isHighlighted('Orders must total at least $1000')).toBe(false);
 });
 
 test('manual edits in the browser are visible to the AI', async ({ human, ai }) => {
@@ -50,7 +54,7 @@ test('manual edits in the browser are visible to the AI', async ({ human, ai }) 
     AddQuestion('What about gift cards?'),
   );
   await human.sees(TheQuestions.open()).toEqual(['What about gift cards?']);
-  await human.sees(TheRules.isHighlighted('One coupon per order')).toBe(false);
+  await human.sees(TheHighlights.all()).toEqual([]);
 
   await ai.sees(TheRules.all()).toEqual(['One coupon per order']);
   await ai

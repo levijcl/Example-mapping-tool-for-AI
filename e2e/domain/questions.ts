@@ -35,16 +35,14 @@ export const TheRules = {
         (board) => board.rules.find((r) => r.text === rule)?.examples.map((e) => e.text) ?? [],
       ),
     ),
+};
 
-  /** Whether the rule card is highlighted as a recent AI change. Only visible in the browser. */
-  isHighlighted: (rule: string): Question<boolean> =>
+export const TheHighlights = {
+  /** Texts of the cards highlighted as recent AI changes. Only visible in the browser. */
+  all: (): Question<string[]> =>
     question(
-      `whether the rule "${rule}" is highlighted`,
-      via(BrowseTheWeb, ({ screen }) =>
-        screen
-          .ruleCard(rule)
-          .evaluateAll((cards) => cards.some((c) => (c as HTMLElement).dataset.highlighted)),
-      ),
+      'the highlighted cards',
+      via(BrowseTheWeb, ({ screen }) => screen.highlightedTexts.allTextContents()),
     ),
 };
 

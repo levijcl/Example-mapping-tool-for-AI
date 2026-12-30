@@ -9,9 +9,10 @@ type Props = {
   rule: Rule;
   send: (command: Command) => void;
   highlighted: ReadonlySet<string>;
+  onSeen: (id: string) => void;
 };
 
-export function RuleColumn({ rule, send, highlighted }: Props) {
+export function RuleColumn({ rule, send, highlighted, onSeen }: Props) {
   const { setNodeRef, attributes, listeners, transform, transition, isDragging, isOver, active } =
     useSortable({ id: rule.id });
   const exampleDropTarget = isOver && active !== null && String(active.id).startsWith('e_');
@@ -35,6 +36,7 @@ export function RuleColumn({ rule, send, highlighted }: Props) {
         variant="rule"
         data-testid={rule.id}
         highlighted={highlighted.has(rule.id)}
+        onSeen={() => onSeen(rule.id)}
         className="cursor-grab font-medium active:cursor-grabbing"
         {...attributes}
         {...listeners}
@@ -63,6 +65,7 @@ export function RuleColumn({ rule, send, highlighted }: Props) {
               example={example}
               send={send}
               highlighted={highlighted.has(example.id)}
+              onSeen={() => onSeen(example.id)}
             />
           ))}
           <AddCard
@@ -80,10 +83,12 @@ function ExampleCard({
   example,
   send,
   highlighted,
+  onSeen,
 }: {
   example: Example;
   send: (command: Command) => void;
   highlighted: boolean;
+  onSeen: () => void;
 }) {
   const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
     id: example.id,
@@ -95,6 +100,7 @@ function ExampleCard({
       variant="example"
       data-testid={example.id}
       highlighted={highlighted}
+      onSeen={onSeen}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={`cursor-grab active:cursor-grabbing ${isDragging ? 'opacity-40' : ''}`}
       {...attributes}

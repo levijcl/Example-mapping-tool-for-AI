@@ -7,9 +7,10 @@ type Props = {
   questions: Question[];
   send: (command: Command) => void;
   highlighted: ReadonlySet<string>;
+  onSeen: (id: string) => void;
 };
 
-export function QuestionsColumn({ questions, send, highlighted }: Props) {
+export function QuestionsColumn({ questions, send, highlighted, onSeen }: Props) {
   const open = questions.filter((q) => q.status === 'open');
   const resolved = questions.filter((q) => q.status === 'resolved');
 
@@ -28,6 +29,7 @@ export function QuestionsColumn({ questions, send, highlighted }: Props) {
           variant="question"
           data-testid={question.id}
           highlighted={highlighted.has(question.id)}
+          onSeen={() => onSeen(question.id)}
           actions={
             <>
               <CardAction
@@ -72,6 +74,7 @@ export function QuestionsColumn({ questions, send, highlighted }: Props) {
                 variant="resolved"
                 data-testid={question.id}
                 highlighted={highlighted.has(question.id)}
+                onSeen={() => onSeen(question.id)}
                 actions={
                   <>
                     <CardAction

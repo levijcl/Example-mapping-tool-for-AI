@@ -1,35 +1,38 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState, type KeyboardEvent } from 'react';
 
-export const HIGHLIGHT_MS = 2000;
-
-/** Tracks card IDs recently changed by the AI; each one is highlighted for HIGHLIGHT_MS. */
+/** Tracks card IDs changed by the AI; each one stays highlighted until the user interacts with it. */
 export function useHighlights() {
   const [highlighted, setHighlighted] = useState<ReadonlySet<string>>(new Set());
-  const timers = useRef(new Map<string, number>());
 
-  const flash = useCallback((ids: string[]) => {
+  const highlight = useCallback((ids: string[]) => {
     if (ids.length === 0) return;
     setHighlighted((current) => new Set([...current, ...ids]));
-    for (const id of ids) {
-      window.clearTimeout(timers.current.get(id));
-      timers.current.set(
-        id,
-        window.setTimeout(() => {
-          timers.current.delete(id);
-          setHighlighted((current) => {
-            const next = new Set(current);
-            next.delete(id);
-            return next;
-          });
-        }, HIGHLIGHT_MS),
-      );
-    }
   }, []);
 
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach((timer) => window.clearTimeout(timer));
+  const clearHighlight = useCallback((id: string) => {
+    setHighlighted((current) => {
+      if (!current.has(id)) return current;
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
   }, []);
 
-  return { highlighted, flash };
+  return { highlighted, highlight, clearHighlight };
+}
+
+/**
+ * Props that report an interaction with a card. They use the capture phase because card buttons and
+ * editors stop `pointerdown` from bubbling.
+ */
+export function seenHandlers(onSeen: (() => void) | undefined) {
+  return {
+    onPointerDownCapture: () => onSeen?.(),
+    onKeyDownCapture: (e: KeyboardEvent) => {
+      // Keys typed into an editor are not an interaction with the card itself.
+      if ((e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLTextAreaElement)) {
+        onSeen?.();
+      }
+    },
+  };
 }
