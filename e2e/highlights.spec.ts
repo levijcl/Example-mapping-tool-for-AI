@@ -3,6 +3,7 @@ import { TheBoard, TheHighlights, TheQuestions, TheRules } from './domain/questi
 import {
   AddQuestion,
   AddRule,
+  ClickTheBoardTitle,
   ClickTheCard,
   CreateBoard,
   DeleteRule,
@@ -15,6 +16,7 @@ import {
   PressTheKey,
   ResolveQuestion,
   RewordRule,
+  RewriteTheStory,
   StartRewordingTheRule,
   TypeAndSave,
 } from './domain/tasks';
@@ -118,4 +120,18 @@ test('cards the AI resolves stay highlighted, and deleting one leaves the rest',
   await ai.attemptsTo(ResolveQuestion('Question 1'), DeleteRule('Rule A'));
   await human.sees(TheQuestions.resolved()).toEqual(['Question 1']);
   await human.sees(TheHighlights.all()).toEqual(['Rule B', 'Question 1']);
+});
+
+test('the board title and story light up and clear together', async ({ human, ai }) => {
+  await ai.attemptsTo(CreateBoard('Highlights title'));
+  await human.sees(TheBoard.title()).toBe('Highlights title');
+  await ai.attemptsTo(RewriteTheStory('Story 1'), AddRule('Rule A'));
+  await human.sees(TheHighlights.all()).toEqual(['Highlights title', 'Story 1', 'Rule A']);
+  await human.attemptsTo(ClickTheBoardTitle(), PressTheKey('Escape'));
+  await human.sees(TheHighlights.all()).toEqual(['Rule A']);
+
+  await ai.attemptsTo(RewriteTheStory('Story 2'));
+  await human.sees(TheHighlights.all()).toEqual(['Highlights title', 'Story 2', 'Rule A']);
+  await human.attemptsTo(ClickTheCard('Story 2'));
+  await human.sees(TheHighlights.all()).toEqual(['Rule A']);
 });

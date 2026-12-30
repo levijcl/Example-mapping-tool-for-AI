@@ -13,6 +13,7 @@ import {
 import { horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import type { Board, Command, HistoryState } from '@example-map/shared';
 import { dropToCommand, isExampleId, isRuleId } from '../dnd';
+import { seenHandlers } from '../useHighlights';
 import { AddCard } from './AddCard';
 import { Card } from './Card';
 import { EditableText } from './EditableText';
@@ -59,12 +60,18 @@ export function BoardView({ board, send, highlighted, onSeen, history, onUndo, o
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-col gap-3 border-b border-stone-200 px-6 py-4">
           <div className="flex items-start gap-4">
-            <EditableText
-              label="board title"
-              value={board.title}
-              onSave={(title) => send({ type: 'setTitle', title })}
-              className={`min-w-0 flex-1 text-xl font-semibold ${highlighted.has(board.id) ? 'ai-highlight' : ''}`}
-            />
+            <div
+              {...seenHandlers(() => onSeen(board.id))}
+              data-highlighted={highlighted.has(board.id) || undefined}
+              className={`min-w-0 flex-1 rounded ${highlighted.has(board.id) ? 'ai-highlight' : ''}`}
+            >
+              <EditableText
+                label="board title"
+                value={board.title}
+                onSave={(title) => send({ type: 'setTitle', title })}
+                className="text-xl font-semibold"
+              />
+            </div>
             <div className="flex shrink-0 gap-1">
               <HistoryButton
                 label="Undo"

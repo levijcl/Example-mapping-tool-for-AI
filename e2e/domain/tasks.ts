@@ -59,6 +59,21 @@ export const CreateBoard = (title: string, { story }: { story?: string } = {}): 
     }),
   );
 
+export const RewriteTheStory = (text: string): Activity =>
+  task(
+    `rewrites the story to "${text}"`,
+    via(BrowseTheWeb, async ({ page, screen }) => {
+      await screen.story.click();
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type(text);
+      await page.keyboard.press('Enter');
+      await expect(screen.story).toHaveText(text);
+    }),
+    via(CallMcpTools, async (mcp) => {
+      await mcp.call('set_story', { text });
+    }),
+  );
+
 export const AddRule = (text: string, { examples = [] }: { examples?: string[] } = {}): Activity =>
   task(
     `adds the rule "${text}"` + (examples.length ? ` with ${examples.length} example(s)` : ''),
@@ -239,6 +254,15 @@ export const ClickTheCard = (text: string): Activity =>
     `clicks the card "${text}"`,
     via(BrowseTheWeb, async ({ screen }) => {
       await screen.anyCard(text).click({ position: { x: 5, y: 5 } });
+    }),
+  );
+
+/** Clicks the board title, which also opens its editor. Browser only. */
+export const ClickTheBoardTitle = (): Activity =>
+  task(
+    'clicks the board title',
+    via(BrowseTheWeb, async ({ screen }) => {
+      await screen.boardTitle.click();
     }),
   );
 
