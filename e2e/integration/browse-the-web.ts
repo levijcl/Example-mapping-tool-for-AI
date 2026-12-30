@@ -27,6 +27,8 @@ export class BoardScreen {
   readonly questions: Locator;
   readonly openQuestions: Locator;
   readonly resolvedQuestions: Locator;
+  /** Texts of the highlighted cards, in DOM order. A resolved question gives its question text. */
+  readonly highlightedTexts: Locator;
 
   constructor(private readonly page: Page) {
     this.connectionStatus = page.getByText(/Connecting to server|Disconnected from server/);
@@ -41,6 +43,9 @@ export class BoardScreen {
     this.resolvedQuestions = this.cards(this.questions)
       .filter({ has: page.getByRole('button', { name: 'Reopen question' }) })
       .locator('p');
+    this.highlightedTexts = page
+      .locator('[data-highlighted]')
+      .locator('p, [aria-label^="Edit "]:not([aria-label="Edit resolution"])');
   }
 
   /** The column holding a rule and its examples. */
@@ -64,6 +69,19 @@ export class BoardScreen {
     return this.card(this.questions, 'question', text);
   }
 
+  /** A story, rule, example or unresolved question card. */
+  anyCard(text: string): Locator {
+    const editButton = this.page
+      .getByRole('button', { name: /^Edit (story|rule|example|question)$/ })
+      .filter({ hasText: exactly(text) });
+    return this.cards(this.page.locator('body')).filter({ has: editButton });
+  }
+
+  /** The sidebar button that opens the board; its name starts with the board title. */
+  boardInSidebar(title: string): Locator {
+    return this.boards.getByRole('button', { name: new RegExp(`^${escaped(title)}`) });
+  }
+
   /** The "+ Rule", "+ Example", "+ Question" or "+ New board" button within `scope`. */
   addButton(scope: Locator | Page, label: string): Locator {
     return scope.getByRole('button', { name: `+ ${label}`, exact: true });
@@ -82,5 +100,9 @@ export class BoardScreen {
 }
 
 function exactly(text: string): RegExp {
-  return new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+  return new RegExp(`^${escaped(text)}$`);
+}
+
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

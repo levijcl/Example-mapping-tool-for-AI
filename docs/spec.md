@@ -214,7 +214,7 @@ Board 很小（數十張卡），每次變更都送整張 board，前端直接�
   - 每欄底部「+ Example」，Rules 列尾端「+ Rule」，Questions 欄「+ Question」
   - 卡片 hover 顯示刪除；Question 顯示 resolve／reopen
   - dnd-kit：拖拉 Rule 欄重排；拖拉 Example 在欄內重排或移到其他欄
-- **AI 可見性**：`actor: "ai"` 的變更，依 `updated` 訊息中的 `affectedIds` 將受影響的卡片短暫高亮（約 2 秒）。
+- **AI 可見性**：`actor: "ai"` 的變更，依 `updated` 訊息中的 `affectedIds` 將受影響的卡片高亮：先閃一下再停在固定外框，直到使用者與該卡片互動（點擊、編輯、拖曳、卡片按鈕、Enter／空白鍵）才消失；只存在頁面記憶體。
 - **連線狀態**：WS 斷線時顯示提示並自動重連，重連後重新 `open`。
 
 ## 9. 指令

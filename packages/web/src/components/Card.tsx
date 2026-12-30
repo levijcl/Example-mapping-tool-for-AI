@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { seenHandlers } from '../useHighlights';
 
 export type CardVariant = 'story' | 'rule' | 'example' | 'question' | 'resolved';
 
@@ -13,12 +14,15 @@ const VARIANTS: Record<CardVariant, string> = {
 type CardProps = ComponentPropsWithRef<'div'> & {
   variant: CardVariant;
   highlighted?: boolean;
+  /** Called when the user clicks, drags or presses Enter/Space anywhere on the card. */
+  onSeen?: () => void;
   actions?: ReactNode;
 };
 
 export function Card({
   variant,
   highlighted,
+  onSeen,
   actions,
   className = '',
   children,
@@ -27,6 +31,7 @@ export function Card({
   return (
     <div
       {...rest}
+      {...seenHandlers(onSeen)}
       data-highlighted={highlighted || undefined}
       className={`group relative rounded-md border p-3 text-sm shadow-sm transition-shadow ${VARIANTS[variant]} ${
         highlighted ? 'ai-highlight' : ''

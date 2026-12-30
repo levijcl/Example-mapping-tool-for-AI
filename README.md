@@ -13,7 +13,7 @@ yourself too, and the AI sees your changes on its next turn.
 ## Features
 
 - **Classic four-color cards**: yellow Story, blue Rules, green Examples, red Questions
-- **Real-time sync**: AI changes show up in the browser instantly over WebSocket, and cards the AI just touched glow purple for about 2 seconds
+- **Real-time sync**: AI changes show up in the browser instantly over WebSocket, and cards the AI touched stay outlined in purple until you interact with them
 - **Human + AI on one board**: inline editing, drag-and-drop to reorder rules or move examples between rules
 - **Shared undo/redo**: one history for you and the AI, one step per action. You can also ask the AI to "undo that last step"
 - **Board health hints**: `get_board` flags things like rules without examples or too many open questions, so the AI can prompt you

@@ -2,21 +2,26 @@
 
 @keyframes ai-highlight {
   0% {
-    box-shadow: 0 0 0 4px rgb(139 92 246 / 0.9);
+    box-shadow: 0 0 0 10px rgb(139 92 246 / 0.7);
   }
   100% {
-    box-shadow: 0 0 0 2px rgb(139 92 246 / 0);
+    box-shadow: 0 0 0 3px rgb(139 92 246 / 0);
   }
 }
 
-/* Cards changed by the AI glow briefly (see useHighlights). */
+/* Cards changed by the AI flash once, then stay outlined until the human interacts with them (see useHighlights). */
 .ai-highlight {
+  outline: 3px solid rgb(139 92 246);
   animation: ai-highlight 2s ease-out;
+}
+
+/* Keeps keyboard focus visible on highlighted cards. */
+.ai-highlight:focus-visible {
+  outline-color: rgb(14 165 233);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ai-highlight {
     animation: none;
-    outline: 2px solid rgb(139 92 246);
   }
 }

@@ -13,6 +13,7 @@ import {
 import { horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import type { Board, Command, HistoryState } from '@example-map/shared';
 import { dropToCommand, isExampleId, isRuleId } from '../dnd';
+import { seenHandlers } from '../useHighlights';
 import { AddCard } from './AddCard';
 import { Card } from './Card';
 import { EditableText } from './EditableText';
@@ -23,6 +24,7 @@ type Props = {
   board: Board;
   send: (command: Command) => void;
   highlighted: ReadonlySet<string>;
+  onSeen: (id: string) => void;
   history: HistoryState;
   onUndo: () => void;
   onRedo: () => void;
@@ -48,7 +50,7 @@ const collisionDetection: CollisionDetection = (args) => {
   return closestCorners(args);
 };
 
-export function BoardView({ board, send, highlighted, history, onUndo, onRedo }: Props) {
+export function BoardView({ board, send, highlighted, onSeen, history, onUndo, onRedo }: Props) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const dragged = activeId ? findCardText(board, activeId) : null;
@@ -58,12 +60,18 @@ export function BoardView({ board, send, highlighted, history, onUndo, onRedo }:
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-col gap-3 border-b border-stone-200 px-6 py-4">
           <div className="flex items-start gap-4">
-            <EditableText
-              label="board title"
-              value={board.title}
-              onSave={(title) => send({ type: 'setTitle', title })}
-              className={`min-w-0 flex-1 text-xl font-semibold ${highlighted.has(board.id) ? 'ai-highlight' : ''}`}
-            />
+            <div
+              {...seenHandlers(() => onSeen(board.id))}
+              data-highlighted={highlighted.has(board.id) || undefined}
+              className={`min-w-0 flex-1 rounded ${highlighted.has(board.id) ? 'ai-highlight' : ''}`}
+            >
+              <EditableText
+                label="board title"
+                value={board.title}
+                onSave={(title) => send({ type: 'setTitle', title })}
+                className="text-xl font-semibold"
+              />
+            </div>
             <div className="flex shrink-0 gap-1">
               <HistoryButton
                 label="Undo"
@@ -87,6 +95,7 @@ export function BoardView({ board, send, highlighted, history, onUndo, onRedo }:
             variant="story"
             data-testid="story"
             highlighted={highlighted.has(board.id)}
+            onSeen={() => onSeen(board.id)}
             className="max-w-3xl"
           >
             <div className="mb-1 text-xs font-semibold tracking-wide text-amber-800 uppercase">
@@ -119,7 +128,13 @@ export function BoardView({ board, send, highlighted, history, onUndo, onRedo }:
               strategy={horizontalListSortingStrategy}
             >
               {board.rules.map((rule) => (
-                <RuleColumn key={rule.id} rule={rule} send={send} highlighted={highlighted} />
+                <RuleColumn
+                  key={rule.id}
+                  rule={rule}
+                  send={send}
+                  highlighted={highlighted}
+                  onSeen={onSeen}
+                />
               ))}
             </SortableContext>
             <div className="w-64 shrink-0 p-2">
@@ -144,7 +159,12 @@ export function BoardView({ board, send, highlighted, history, onUndo, onRedo }:
         </DndContext>
       </div>
 
-      <QuestionsColumn questions={board.questions} send={send} highlighted={highlighted} />
+      <QuestionsColumn
+        questions={board.questions}
+        send={send}
+        highlighted={highlighted}
+        onSeen={onSeen}
+      />
     </div>
   );
 }

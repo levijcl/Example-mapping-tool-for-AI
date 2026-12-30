@@ -9,7 +9,7 @@
 AI 下一輪會讀到你的修改。
 
 - 黃卡 Story · 藍卡 Rules · 綠卡 Examples · 紅卡 Questions
-- AI 剛改過的卡片會發出紫色光暈約 2 秒
+- AI 改過的卡片會閃一下並保留紫色外框，直到你與該卡片互動
 - 資料存在 `boards/*.json`（已加入 `.gitignore`）
 
 ![Example Map 畫板](docs/screenshot.png)
